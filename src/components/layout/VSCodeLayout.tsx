@@ -13,6 +13,7 @@ import StatusBar from './StatusBar';
 import TerminalPanel from './TerminalPanel';
 import TitleBar from './TitleBar';
 import CustomCursor from '@/components/ui/CustomCursor';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 import WelcomeTab from '@/components/editor/WelcomeTab';
 import AboutTab from '@/components/editor/AboutTab';
@@ -42,6 +43,25 @@ export default function VSCodeLayout() {
     closeTab,
     setActiveTab,
   } = useEditor();
+  const isMobile = useIsMobile();
+
+  // On mobile: close sidebar and terminal, they're not useful in desktop form
+  useEffect(() => {
+    if (isMobile) {
+      if (sidebarOpen) dispatch({ type: 'TOGGLE_SIDEBAR' });
+      if (terminalOpen) dispatch({ type: 'TOGGLE_TERMINAL' });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile]);
+
+  // On mobile: close sidebar whenever active tab changes
+  const prevActiveTab = useRef<FileId | null>(null);
+  useEffect(() => {
+    if (isMobile && sidebarOpen && prevActiveTab.current !== activeTab) {
+      dispatch({ type: 'TOGGLE_SIDEBAR' });
+    }
+    prevActiveTab.current = activeTab;
+  }, [activeTab, isMobile, sidebarOpen, dispatch]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -103,7 +123,7 @@ export default function VSCodeLayout() {
         fontFamily: "'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace",
       }}
     >
-      <CustomCursor />
+      {!isMobile && <CustomCursor />}
       {/* Title Bar */}
       <TitleBar />
 
@@ -115,10 +135,10 @@ export default function VSCodeLayout() {
           overflow: 'hidden',
         }}
       >
-        {/* Activity Bar */}
-        <ActivityBar />
+        {/* Activity Bar — left side on desktop only */}
+        {!isMobile && <ActivityBar />}
 
-        {/* Sidebar */}
+        {/* Sidebar — fixed drawer on mobile, inline on desktop */}
         <Sidebar />
 
         {/* Editor + Terminal column */}
@@ -170,22 +190,29 @@ export default function VSCodeLayout() {
                   <div style={{ color: 'var(--editor-line-num)', fontSize: '14px', textAlign: 'center' }}>
                     No file open
                   </div>
-                  <div style={{ color: 'var(--activity-inactive)', fontSize: '12px' }}>
-                    Open a file from the sidebar or press{' '}
-                    <kbd style={{ background: 'var(--input-bg)', border: '1px solid var(--border-color)', borderRadius: '3px', padding: '1px 5px', fontSize: '11px' }}>
-                      Ctrl+B
-                    </kbd>{' '}
-                    to open the explorer.
+                  <div style={{ color: 'var(--activity-inactive)', fontSize: '12px', textAlign: 'center', padding: '0 20px' }}>
+                    {isMobile ? 'Tap an icon below to open a file.' : (
+                      <>
+                        Open a file from the sidebar or press{' '}
+                        <kbd style={{ background: 'var(--input-bg)', border: '1px solid var(--border-color)', borderRadius: '3px', padding: '1px 5px', fontSize: '11px' }}>
+                          Ctrl+B
+                        </kbd>{' '}
+                        to open the explorer.
+                      </>
+                    )}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Terminal Panel */}
-          <TerminalPanel />
+          {/* Terminal Panel — desktop only */}
+          {!isMobile && <TerminalPanel />}
         </div>
       </div>
+
+      {/* Activity Bar — bottom nav on mobile */}
+      {isMobile && <ActivityBar />}
 
       {/* Status Bar */}
       <StatusBar />

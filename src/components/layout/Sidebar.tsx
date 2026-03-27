@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Check } from 'lucide-react';
+import { ChevronDown, ChevronRight, Check, X } from 'lucide-react';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useEditor } from '@/context/EditorContext';
 import { useTheme } from '@/context/ThemeContext';
 import { FILE_TREE, FILE_ICON_COLORS } from '@/lib/fileTree';
@@ -663,7 +664,8 @@ function SettingsPanel() {
 // ════════════════════════════════════════════════════════════════════════════
 
 export default function Sidebar() {
-  const { sidebarOpen, activeSidebarPanel } = useEditor();
+  const { sidebarOpen, activeSidebarPanel, dispatch } = useEditor();
+  const isMobile = useIsMobile();
 
   const panel = activeSidebarPanel === 'explorer'   ? <ExplorerPanel />
               : activeSidebarPanel === 'search'     ? <SearchPanel />
@@ -671,6 +673,61 @@ export default function Sidebar() {
               : activeSidebarPanel === 'extensions' ? <ExtensionsPanel />
               : activeSidebarPanel === 'settings'   ? <SettingsPanel />
               : null;
+
+  if (isMobile) {
+    return (
+      <>
+        {/* Backdrop */}
+        {sidebarOpen && (
+          <div
+            onClick={() => dispatch({ type: 'TOGGLE_SIDEBAR' })}
+            style={{
+              position: 'fixed', inset: 0,
+              background: 'rgba(0,0,0,0.55)',
+              zIndex: 199,
+            }}
+          />
+        )}
+        {/* Slide-in drawer */}
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: sidebarOpen ? 0 : '-85%',
+          width: '85%',
+          maxWidth: '320px',
+          height: '100%',
+          zIndex: 200,
+          background: 'var(--sidebar-bg)',
+          borderRight: '1px solid var(--sidebar-border)',
+          transition: 'left 0.25s ease',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+        }}>
+          {/* Close button row */}
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
+            padding: '8px 10px 0', flexShrink: 0,
+          }}>
+            <button
+              onClick={() => dispatch({ type: 'TOGGLE_SIDEBAR' })}
+              style={{
+                background: 'transparent', border: 'none',
+                color: 'var(--activity-inactive)', padding: '6px',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                borderRadius: '4px',
+              }}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div style={{ flex: 1, overflow: 'hidden' }}>
+            {panel}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div style={{

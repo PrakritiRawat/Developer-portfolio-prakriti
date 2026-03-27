@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEditor } from '@/context/EditorContext';
 import { FileId } from '@/types/editor';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -189,6 +190,7 @@ export default function TitleBar() {
   const { activeTab, openTabs, dispatch, openTab, closeTab } = useEditor();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const menuBarRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const close = useCallback(() => setOpenMenu(null), []);
 
@@ -412,27 +414,29 @@ export default function TitleBar() {
         ))}
       </div>
 
-      {/* Menu bar */}
-      <div
-        ref={menuBarRef}
-        style={{ display: 'flex', alignItems: 'center', height: '100%', gap: '2px', zIndex: 1, flexShrink: 0 }}
-      >
-        {MENUS.map((menu) => (
-          <div
-            key={menu.label}
-            onMouseEnter={() => handleHover(menu.label)}
-            style={{ height: '100%', display: 'flex', alignItems: 'center' }}
-          >
-            <MenuButton
-              label={menu.label}
-              items={menu.items}
-              isOpen={openMenu === menu.label}
-              onOpen={() => setOpenMenu(menu.label)}
-              onClose={close}
-            />
-          </div>
-        ))}
-      </div>
+      {/* Menu bar — desktop only */}
+      {!isMobile && (
+        <div
+          ref={menuBarRef}
+          style={{ display: 'flex', alignItems: 'center', height: '100%', gap: '2px', zIndex: 1, flexShrink: 0 }}
+        >
+          {MENUS.map((menu) => (
+            <div
+              key={menu.label}
+              onMouseEnter={() => handleHover(menu.label)}
+              style={{ height: '100%', display: 'flex', alignItems: 'center' }}
+            >
+              <MenuButton
+                label={menu.label}
+                items={menu.items}
+                isOpen={openMenu === menu.label}
+                onOpen={() => setOpenMenu(menu.label)}
+                onClose={close}
+              />
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Animated breadcrumb — centered */}
       <div style={{

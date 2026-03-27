@@ -109,6 +109,19 @@ html, body {
 .animate-glow     { animation: glowPulse 3s ease-in-out infinite; }
 .animate-orb      { animation: orbFloat 8s ease-in-out infinite; }
 
+/* ── Mobile overrides ── */
+@media (max-width: 768px) {
+  html, body {
+    cursor: auto;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  *, *::before, *::after {
+    cursor: auto !important;
+  }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+}
+
 /* ── Glass utility ── */
 .glass {
   backdrop-filter: blur(12px) saturate(180%);
