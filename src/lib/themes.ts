@@ -9,4 +9,4 @@ export const THEMES: Theme[] = [
   { id: 'midnight',         label: 'Midnight',         isDark: true },
 ];
 
-export const DEFAULT_THEME: ThemeId = 'catppuccin-mocha';
+export const DEFAULT_THEME: ThemeId = 'github-dark';
